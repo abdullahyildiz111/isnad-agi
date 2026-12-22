@@ -696,26 +696,38 @@ async function agEkrani(o       , ilkA         , ilkB         ) {
 }
 
 // ---- src/site/bildir.ts
-// Hata bildirme sayfası. Sitenin sunucusu yok; form, yazılanları hazır bir GitHub bildirimine çevirir.
-// Hiçbir şey kendiliğinden gönderilmez: bildirimi ziyaretçi GitHub'da kendisi onaylar.
+// Hata bildirme sayfası. Sitenin sunucusu yok; yazılanlar tek soruluk bir Google formuna gönderilir.
+// Google'ın cevabı aynı sayfada gösterilir: gönderilip gönderilmediğini site değil, Google söyler.
 
-const DEPO = 'https://github.com/abdullahyildiz111/isnad-agi';
+/** Google formu ve içindeki "Bildirim" sorusunun alan adı. Form değişirse ikisi de yenilenir. */
+const GOOGLE_FORMU = { adres: 'https://docs.google.com/forms/d/e/1FAIpQLSduIG5-9R2AugAYCUJLIJS4lKqzH5x8I9xJKVWvRd7teWdhbQ/formResponse?embedded=true', alan: 'entry.1961417285' };
 const HATA_TURLERI = ['İsim başka birine ait', 'Senedin sırası veya kolları yanlış', 'İsmin Türkçe okunuşu yanlış', 'Arapça metinde hata var', 'Kaynak, cilt veya sayfa yanlış', 'Site düzgün çalışmıyor', 'Başka'];
-/** GitHub bundan uzun adresleri açmıyor (sınırı 8.192) */
-const EN_UZUN = 7800;
 
-/** Yazılanlardan GitHub adresi; sığmıyorsa null. */
-function bildirimAdresi(b          )                {
-  const govde = [`**Yer:** ${b.yer}`, `**Yanlış olan:** ${b.tur}`, `**Açıklama:**\n${b.aciklama}`, `**Dayandığı kaynak:** ${b.kaynak || 'yazılmadı'}`, `Site sürümü: ${b.surum}`].join('\n\n');
-  const adres = `${DEPO}/issues/new?${new URLSearchParams({ title: `${b.yer}: ${b.tur}`.slice(0, 150), body: govde })}`;
-  return adres.length > EN_UZUN ? null : adres;
-}
+const bildirimMetni = (b          ) => [`Yer: ${b.yer}`, `Yanlış olan: ${b.tur}`, `Açıklama: ${b.aciklama}`, `Dayandığı kaynak: ${b.kaynak || 'yazılmadı'}`, `Site sürümü: ${b.surum}`].join('\n');
 
 /** Hata bildirme sayfasının adresi; yer ve kişi formda hazır gelir. */
 const bildirYolu = (yer                , kisi         ) => {
   const p = new URLSearchParams({ ...(yer && { yer }), ...(kisi && { kisi }) }).toString();
   return `#/bildir${p && '?' + p}`;
 };
+
+/** Metni gönderir; Google'ın cevabı çerçevede açılınca biter, cevap gelmezse hata verir. */
+function gonder(metin        , cerceve                   )                {
+  return new Promise((coz, reddet) => {
+    const sure = setTimeout(() => reddet(new Error('cevap gelmedi')), 20_000);
+    cerceve.addEventListener('load', () => {
+      // Boş çerçevenin kendisi de "yüklendi" der. Google'ın sayfası gelince içi okunamaz olur
+      try { if (cerceve.contentWindow .location.href === 'about:blank') return; } catch { /* Google'ın sayfası */ }
+      clearTimeout(sure);
+      coz();
+    });
+    const f = el('form', { method: 'post', action: GOOGLE_FORMU.adres, target: cerceve.name, hidden: true }, el('textarea', { name: GOOGLE_FORMU.alan }));
+    f.querySelector('textarea') .value = metin;
+    document.body.append(f);
+    f.submit();
+    f.remove();
+  });
+}
 
 function bildirEkrani(o       , p                 ) {
   const no = p.get('yer') ?? '', kisi = p.get('kisi') ?? '', z = o.sira.has(kisi) ? ozetAl(o, kisi) : null;
@@ -725,25 +737,36 @@ function bildirEkrani(o       , p                 ) {
   const tur = el('select', { id: 'b-tur' }, HATA_TURLERI.map((t) => el('option', {}, t)));
   const aciklama = el('textarea', { id: 'b-aciklama', required: true, rows: 6, maxlength: 4000 });
   const kaynak = el('input', { type: 'text', id: 'b-kaynak', maxlength: 300, placeholder: 'Kitap, cilt, sayfa' });
-  const durum = el('div', { role: 'status', sinif: 'bildirim-durumu' });
+  const soz = el('p', { role: 'status' }), durum = el('div', { sinif: 'bildirim-durumu' }, soz);
+  const dugme = el('button', { type: 'submit', sinif: 'gonder' }, 'Gönder');
   const alan = (ad        , e             ) => el('p', {}, el('label', { for: e.id }, ad), e);
 
   const form = el('form', { sinif: 'bildirim' },
     alan('Nerede?', yer), alan('Ne yanlış?', tur), alan('Yanlış olan ne, doğrusu ne?', aciklama), alan('Doğrusu hangi kaynakta yazıyor? (biliyorsanız)', kaynak),
-    el('p', { sinif: 'uyari' }, "Bildirimler GitHub'da herkese açık durur. E-posta, telefon gibi kişisel bilgi yazmayın."),
-    el('button', { type: 'submit', sinif: 'gonder' }, "GitHub'da aç"), durum);
-  form.addEventListener('submit', (e) => {
+    dugme, durum);
+  form.addEventListener('input', () => { dugme.textContent = 'Gönder'; });
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const adres = bildirimAdresi({ yer: yer.value.trim(), tur: tur.value, aciklama: aciklama.value.trim(), kaynak: kaynak.value.trim(), surum: document.documentElement.dataset.surum ?? '' });
-    if (!adres) return void durum.replaceChildren(el('p', {}, 'Yazı GitHub için uzun; açıklamayı kısaltıp yeniden deneyin.'));
-    window.open(adres, '_blank', 'noopener');
-    durum.replaceChildren(el('p', {}, "GitHub yeni sekmede açıldı. Bildirim, orada gönderme düğmesine bastığınızda ulaşır. ", el('a', { href: adres, target: '_blank', rel: 'noopener' }, 'Sekme açılmadıysa buraya basın.')));
+    if (dugme.disabled) return;
+    dugme.disabled = true;
+    soz.textContent = 'Gönderiliyor…';
+    const cerceve = el('iframe', { name: 'bildirim-cevabi', title: "Google'ın cevabı" });
+    durum.replaceChildren(soz, cerceve);
+    try {
+      await gonder(bildirimMetni({ yer: yer.value.trim(), tur: tur.value, aciklama: aciklama.value.trim(), kaynak: kaynak.value.trim(), surum: document.documentElement.dataset.surum ?? '' }), cerceve);
+      soz.textContent = "Aşağıda “Yanıtınız kaydedildi” yazıyorsa bildiriminiz ulaştı, teşekkürler. Yazmıyorsa yeniden gönderin.";
+    } catch {
+      cerceve.remove();
+      soz.textContent = 'Google cevap vermedi, bildirim gitmemiş olabilir. Bağlantınızı denetleyip yeniden gönderin.';
+    }
+    dugme.textContent = 'Yeniden gönder';
+    dugme.disabled = false;
   });
 
   const icerik = el('div', { sinif: 'yazi' },
     el('h1', {}, 'Hata bildirin'),
     el('p', {}, 'Yanlış bir isim, sened veya okunuş gördüyseniz yazın. Senedlerdeki isimleri kişilere bağlayan kuralları yapay zekâ (Claude) yazdı; düzeltmeleriniz bu yüzden değerli.'),
-    el('p', {}, "Düğmeye basınca GitHub açılır ve yazdıklarınız orada hazır gelir. Göndermek için ücretsiz bir GitHub hesabı gerekir. ", bagla(`${DEPO}/issues?q=is%3Aissue`, 'Şimdiye kadar bildirilenler')),
+    el('p', { sinif: 'soluk' }, 'Hesap açmanız gerekmez, adınız ve e-postanız sorulmaz. Yazdıklarınız Google Formlar üzerinden siteyi hazırlayana gider.'),
     form);
   return { baslik: 'Hata bildirin', icerik, ac: () => {}, kapat: () => {} };
 }
