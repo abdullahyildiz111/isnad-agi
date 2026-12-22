@@ -1,0 +1,25 @@
+İsnad Ağı: Sahîh-i Müslim'in senedlerinden çıkarılan râvî ağı
+
+raviler.csv  2043 râvî ve İmam Müslim. id: "k" ile Takrîbü't-Tehzîb'in madde numarası; maddesi yoksa "t" ile Tehzîbü'l-Kemâl'inki.
+             hukum, tabaka ve vefat İbn Hacer'in kendi sözüdür. Boş alan: kaynakta belirtilmemiş.
+             turkce_ad: kısa adın okunuşu; İbn Hacer'in tariflerinden, Nevevî'nin kurallarından ve harekeli Müslim
+             metninden çıkarıldı, denetlenmedi. Okunuşu bulunamayan nesep ve nisbe yazılmaz; ilk isim okunamıyorsa boştur.
+baglar.csv   7503 bağ. talebe, hocadan naklediyor. rivayetler: bağın geçtiği yerler (#49.1: 49 numaranın birinci rivayeti;
+             # işareti olmazsa Excel 1211.20'yi 1211.2 yapar).
+             deliller: bağı yazan kitap ve madde numarası, hangi listede, hangi sözle. Boşsa bağ yalnız senedden biliniyor.
+isnad.cypher Neo4j'ye aktarma. Neo4j'de denenmedi.
+
+Bu veri kurallarla ve yapay zekâ (Claude) yardımıyla çıkarıldı; bir hadis âliminin denetiminden geçmedi.
+İsimlerin tek kişiye bağlanamadığı yerler bu dosyalarda yoktur; sitede "kesinleşmedi" diye görünür.
+
+Lisans: CC BY-NC-SA 4.0. Kaynak göstererek, ticari olmayan amaçla ve aynı lisansla paylaşılabilir.
+Kaynaklar:
+- Ricâlü Sahîhi Müslim, İbn Mencûye (Shamela0005860): CC BY-NC-SA 4.0. https://raw.githubusercontent.com/OpenITI/0450AH/00b7d8db5f29520b8041900c25daa218cd48b8bd/data/0428IbnManjuwayhIsbahani/0428IbnManjuwayhIsbahani.RijalSahihMuslim/0428IbnManjuwayhIsbahani.RijalSahihMuslim.Shamela0005860-ara1.completed
+- Sahîh-i Müslim, harekeli (Open-Hadith-Data): ODbL 1.0 (depoda yazan; asıl derleyen Islam Ware, 2006-2014). https://raw.githubusercontent.com/mhashim6/Open-Hadith-Data/1515f6cba21efed20d8916bf55acef1dffa0d2d5/Sahih_Muslim/sahih_muslim_ahadith_mushakkala_mufassala.utf8.csv
+- Sahîh-i Müslim (JK000109): CC BY-NC-SA 4.0. https://raw.githubusercontent.com/OpenITI/0275AH/bcd338b0a4d98cfda90ff189320ddc4142e0f992/data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.JK000109-ara1
+- Sahîh-i Müslim (Shamela0001727): CC BY-NC-SA 4.0. https://raw.githubusercontent.com/OpenITI/0275AH/bcd338b0a4d98cfda90ff189320ddc4142e0f992/data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.mARkdown
+- Sahîh-i Müslim (Vikikaynak, 61 sayfa): CC BY-SA 4.0. https://ar.wikisource.org/wiki/صحيح_مسلم
+- el-Minhâc (Müslim şerhi), Nevevî (JK000137): CC BY-NC-SA 4.0. https://raw.githubusercontent.com/OpenITI/0700AH/392e5507e87835ec4ecde5bb7845010074dea245/data/0676Nawawi/0676Nawawi.MinhajFiSharhMuslim/0676Nawawi.MinhajFiSharhMuslim.JK000137-ara1
+- Takrîbü't-Tehzîb, İbn Hacer (JK000121): CC BY-NC-SA 4.0. https://raw.githubusercontent.com/OpenITI/0875AH/84bcccb29e25e83b29d8a662c20a088d0d278a43/data/0852IbnHajarCasqalani/0852IbnHajarCasqalani.TaqribTahdhib/0852IbnHajarCasqalani.TaqribTahdhib.JK000121-ara1.completed
+- Tehzîbü'l-Kemâl, Mizzî (Shamela0003722): CC BY-NC-SA 4.0. https://raw.githubusercontent.com/OpenITI/0750AH/ba5be3fa48bd0787c636982937df1a3da102b5af/data/0742Mizzi/0742Mizzi.TahdhibKamal/0742Mizzi.TahdhibKamal.Shamela0003722-ara1.mARkdown
+- Tuhfetü'l-Eşrâf, Mizzî (Shamela0011385): CC BY-NC-SA 4.0. https://raw.githubusercontent.com/OpenITI/0750AH/ba5be3fa48bd0787c636982937df1a3da102b5af/data/0742Mizzi/0742Mizzi.TuhfatAshraf/0742Mizzi.TuhfatAshraf.Shamela0011385-ara1
